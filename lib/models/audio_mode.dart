@@ -1,26 +1,26 @@
 enum AudioMode {
   movie(
     label: 'Movie',
-    bufferMs: 200,
-    maxLatencyMs: 400,
+    bufferMs: 80,
+    maxLatencyMs: 160,
     description: 'Lip-sync accuracy',
   ),
   music(
     label: 'Music',
-    bufferMs: 120,
-    maxLatencyMs: 240,
+    bufferMs: 60,
+    maxLatencyMs: 120,
     description: 'Balanced listening',
   ),
   gaming(
     label: 'Gaming',
-    bufferMs: 60,
-    maxLatencyMs: 120,
+    bufferMs: 40,
+    maxLatencyMs: 80,
     description: 'Reaction-critical',
   ),
   custom(
     label: 'Custom',
-    bufferMs: 150,
-    maxLatencyMs: 300,
+    bufferMs: 60,
+    maxLatencyMs: 120,
     description: 'Manual precision',
   );
 
@@ -39,6 +39,7 @@ enum AudioMode {
   int get modeCode => index;
 
   static AudioMode fromString(String s) {
-    return AudioMode.values.firstWhere((m) => m.name == s, orElse: () => AudioMode.music);
+    return AudioMode.values
+        .firstWhere((m) => m.name == s, orElse: () => AudioMode.music);
   }
 }

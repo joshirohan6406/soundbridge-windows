@@ -1,37 +1,51 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart';
-import '../../core/constants.dart';
-import '../session/session_manager.dart';
-import '../network/clock_sync_service.dart';
 
-/// HTTP server on port 5557.
-/// Handles the one-time join handshake + NTP-style clock sync.
+import '../../core/constants.dart';
+import '../network/clock_sync_service.dart';
+import '../session/session_manager.dart';
+
 class HttpHandshakeServer {
   HttpServer? _server;
   final SessionManager sessionManager;
   final ClockSyncService clockSync;
 
-  // Callback: called when a device completes the HTTP handshake.
-  // Returns the device's IP.
-  void Function(String deviceId, String displayName, String ip, String joinMethod, int clientTimeUs)? onJoinRequest;
+  void Function(
+    String deviceId,
+    String displayName,
+    String ip,
+    String joinMethod,
+    int clientTimeUs,
+  )? onJoinRequest;
 
-  HttpHandshakeServer({required this.sessionManager, required this.clockSync});
+  HttpHandshakeServer({
+    required this.sessionManager,
+    required this.clockSync,
+  });
 
   Future<void> start() async {
+    if (_server != null) {
+      return;
+    }
     final router = Router();
 
     router.post('/join', _handleJoin);
-    router.get('/ping', _handlePing);
+    router.get('/ping', _handleTime);
+    router.get('/time', _handleTime);
 
-    final handler = Pipeline()
-        .addMiddleware(logRequests())
-        .addHandler(router.call);
+    final handler =
+        const Pipeline().addMiddleware(logRequests()).addHandler(router.call);
 
-    _server = await io.serve(handler, InternetAddress.anyIPv4, SBConstants.httpPort);
+    _server = await io.serve(
+      handler,
+      InternetAddress.anyIPv4,
+      SBConstants.httpPort,
+    );
   }
 
   Future<Response> _handleJoin(Request request) async {
@@ -45,7 +59,14 @@ class HttpHandshakeServer {
       final clientTimeUs = (data['clientTimeUs'] as num?)?.toInt() ?? 0;
       final passwordHash = data['passwordHash'] as String?;
 
-      // Validate join
+      if (deviceId.isEmpty) {
+        return Response(
+          HttpStatus.badRequest,
+          body: jsonEncode({'error': 'missing_device_id'}),
+          headers: {'Content-Type': 'application/json'},
+        );
+      }
+
       final error = sessionManager.validateJoin(
         deviceId: deviceId,
         passwordHash: passwordHash,
@@ -60,12 +81,19 @@ class HttpHandshakeServer {
 
       final session = sessionManager.currentSession!;
       final serverTimeUs = clockSync.nowUs;
+      final connectionInfo =
+          request.context['shelf.io.connection_info'] as HttpConnectionInfo?;
+      final remoteIp = _normalizeIp(
+        connectionInfo?.remoteAddress.address ?? request.url.host,
+      );
 
-      // Notify via callback (WebSocket server will then send DEVICE_JOINED)
-      onJoinRequest?.call(deviceId, displayName, request.context['shelf.io.connection_info'] != null
-          ? (request.context['shelf.io.connection_info'] as HttpConnectionInfo).remoteAddress.address
-          : request.url.host,
-          joinMethod, clientTimeUs);
+      onJoinRequest?.call(
+        deviceId,
+        displayName,
+        remoteIp,
+        joinMethod,
+        clientTimeUs,
+      );
 
       return Response.ok(
         jsonEncode({
@@ -75,23 +103,41 @@ class HttpHandshakeServer {
           'hostName': session.hostName,
           'sessionId': session.id,
           'requiresPassword': session.hasPassword,
+          'sampleRate': SBConstants.sampleRate,
+          'channels': SBConstants.stereoChannels,
+          'codec': SBConstants.codecOpus,
         }),
         headers: {'Content-Type': 'application/json'},
       );
-    } catch (e) {
-      return Response.internalServerError(body: jsonEncode({'error': e.toString()}));
+    } catch (error) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': error.toString()}),
+      );
     }
   }
 
-  Future<Response> _handlePing(Request request) async {
+  Future<Response> _handleTime(Request request) async {
     return Response.ok(
-      jsonEncode({'serverTimeUs': clockSync.nowUs, 'status': 'ok'}),
+      jsonEncode({
+        'serverTimeUs': clockSync.nowUs,
+        'status': 'ok',
+      }),
       headers: {'Content-Type': 'application/json'},
     );
   }
 
   Future<void> stop() async {
+    if (_server == null) {
+      return;
+    }
     await _server?.close(force: true);
     _server = null;
+  }
+
+  String _normalizeIp(String ip) {
+    if (ip.startsWith('::ffff:')) {
+      return ip.substring(7);
+    }
+    return ip;
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 /// Provides microsecond-precision timestamps for the session clock.
 class ClockSyncService {
   final DateTime _epoch;

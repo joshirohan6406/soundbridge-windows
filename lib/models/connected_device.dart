@@ -8,7 +8,7 @@ class ConnectedDevice {
   final String ip;
   final JoinMethod joinMethod;
   int latencyMs;
-  double volume; // 0.0 to 1.0
+  double volume; // 0.0 to 2.0
   int delayOffsetMs; // -500 to +500
   DeviceStatus status;
   final DateTime joinedAt;
@@ -33,11 +33,39 @@ class ConnectedDevice {
     latencyMs = ms;
   }
 
+  ConnectedDevice copyWith({
+    String? id,
+    String? displayName,
+    String? ip,
+    JoinMethod? joinMethod,
+    int? latencyMs,
+    double? volume,
+    int? delayOffsetMs,
+    DeviceStatus? status,
+    DateTime? joinedAt,
+    List<int>? latencyHistory,
+  }) {
+    return ConnectedDevice(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      ip: ip ?? this.ip,
+      joinMethod: joinMethod ?? this.joinMethod,
+      latencyMs: latencyMs ?? this.latencyMs,
+      volume: volume ?? this.volume,
+      delayOffsetMs: delayOffsetMs ?? this.delayOffsetMs,
+      status: status ?? this.status,
+      joinedAt: joinedAt ?? this.joinedAt,
+      latencyHistory: latencyHistory ?? List<int>.from(this.latencyHistory),
+    );
+  }
+
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': displayName,
-    'ip': ip,
-    'joinMethod': joinMethod.name,
-    'latencyMs': latencyMs,
-  };
+        'id': id,
+        'displayName': displayName,
+        'ip': ip,
+        'joinMethod': joinMethod.name,
+        'latencyMs': latencyMs,
+        'volume': volume,
+        'status': status.name,
+      };
 }

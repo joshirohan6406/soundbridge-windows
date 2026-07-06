@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
-import '../../core/constants.dart';
-import '../../providers/providers.dart';
 import '../../models/audio_mode.dart';
+import '../../providers/providers.dart';
 import '../../widgets/animated_logo.dart';
 import '../../widgets/sb_button.dart';
 
@@ -20,18 +19,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _startSession() async {
     setState(() => _starting = true);
-    await ref.read(sessionProvider.notifier).startSession(mode: AudioMode.music);
+    await ref
+        .read(sessionProvider.notifier)
+        .startSession(mode: AudioMode.music);
     if (mounted) {
       final session = ref.read(sessionProvider);
       if (session.session != null) {
         context.go('/host');
       } else if (session.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${session.error}'), backgroundColor: SBColors.red),
+          SnackBar(
+            content: Text('Error: ${session.error}'),
+            backgroundColor: SBColors.red,
+          ),
         );
       }
     }
-    if (mounted) setState(() => _starting = false);
+    if (mounted) {
+      setState(() => _starting = false);
+    }
   }
 
   @override
@@ -42,33 +48,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo
             const AnimatedLogo(size: 120),
-            SizedBox(height: 32),
-
-            // Product name
+            const SizedBox(height: 32),
             Text(
               'SoundBridge',
               style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                fontFamily: SBFonts.syne,
-                fontSize: 48,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1,
-                color: SBColors.textPrimary,
-              ),
+                    fontFamily: SBFonts.syne,
+                    fontSize: 48,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -1,
+                    color: SBColors.textPrimary,
+                  ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
-              'Local Audio Sharing — Zero Internet',
+              'Local Audio Sharing - Zero Internet',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: SBColors.textSecondary,
-                fontSize: 16,
-              ),
+                    color: SBColors.textSecondary,
+                    fontSize: 16,
+                  ),
             ),
-            SizedBox(height: 48),
-
-            // Feature pills
-            Row(
+            const SizedBox(height: 48),
+            const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _FeaturePill(icon: Icons.wifi_off_rounded, label: '100% Offline'),
@@ -78,9 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 _FeaturePill(icon: Icons.sync_rounded, label: 'Sub-250ms'),
               ],
             ),
-            SizedBox(height: 48),
-
-            // Start Session button
+            const SizedBox(height: 48),
             SbButton(
               label: _starting ? 'Starting...' : 'Start Session',
               onPressed: _starting ? null : _startSession,
@@ -88,11 +87,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               isLoading: _starting,
               width: 260,
             ),
-            SizedBox(height: 16),
-
+            const SizedBox(height: 16),
             Text(
-              'Start hosting — share audio with nearby listeners',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: SBColors.textTertiary),
+              'Start hosting - share audio with nearby listeners',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: SBColors.textTertiary),
             ),
           ],
         ),
@@ -104,7 +105,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 class _FeaturePill extends StatelessWidget {
   final IconData icon;
   final String label;
-  const _FeaturePill({required this.icon, required this.label});
+
+  const _FeaturePill({
+    required this.icon,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -119,10 +124,15 @@ class _FeaturePill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: SBColors.teal),
-          SizedBox(width: 6),
-          Text(label, style: TextStyle(
-            fontFamily: SBFonts.dmSans, fontSize: 13, color: SBColors.textSecondary,
-          )),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: SBFonts.dmSans,
+              fontSize: 13,
+              color: SBColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );

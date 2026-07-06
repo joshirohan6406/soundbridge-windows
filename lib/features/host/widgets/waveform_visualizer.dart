@@ -19,8 +19,12 @@ class WaveformVisualizer extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.graphic_eq_rounded, color: SBColors.textTertiary, size: 16),
-          SizedBox(width: 10),
+          const Icon(
+            Icons.graphic_eq_rounded,
+            color: SBColors.textTertiary,
+            size: 16,
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -30,13 +34,15 @@ class WaveformVisualizer extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 1),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 50),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: [SBColors.blue, SBColors.teal],
                         ),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(3),
+                        ),
                       ),
                       height: (amp * 52).clamp(4, 52),
                     ),
@@ -45,10 +51,15 @@ class WaveformVisualizer extends ConsumerWidget {
               }).toList(),
             ),
           ),
-          SizedBox(width: 10),
-          Text('AUDIO', style: TextStyle(
-            fontFamily: SBFonts.jetbrains, fontSize: 10, color: SBColors.textTertiary,
-          )),
+          const SizedBox(width: 10),
+          Text(
+            'AUDIO',
+            style: TextStyle(
+              fontFamily: SBFonts.jetbrains,
+              fontSize: 10,
+              color: SBColors.textTertiary,
+            ),
+          ),
         ],
       ),
     );

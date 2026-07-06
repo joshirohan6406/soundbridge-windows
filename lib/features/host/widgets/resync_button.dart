@@ -40,7 +40,7 @@ class _ResyncButtonState extends State<ResyncButton> with SingleTickerProviderSt
         decoration: BoxDecoration(
           color: SBColors.tealAccent,
           borderRadius: SBRadius.md,
-          border: Border.all(color: SBColors.teal.withOpacity(0.3)),
+          border: Border.all(color: SBColors.teal.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -53,7 +53,7 @@ class _ResyncButtonState extends State<ResyncButton> with SingleTickerProviderSt
               ),
               child: const Icon(Icons.sync_rounded, color: SBColors.teal, size: 16),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Text('Force Resync All', style: TextStyle(
               fontFamily: SBFonts.dmSans, fontWeight: FontWeight.w600, fontSize: 13, color: SBColors.teal,
             )),

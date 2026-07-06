@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "audio_host_plugin.h"
 #include "flutter/generated_plugin_registrant.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -25,6 +26,9 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  soundbridge::AudioHostPlugin::RegisterWithRegistrar(
+      flutter_controller_->engine()->GetRegistrarForPlugin(
+          "SoundbridgeAudioHost"));
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {

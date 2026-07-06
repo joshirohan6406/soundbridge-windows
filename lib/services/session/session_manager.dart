@@ -17,6 +17,7 @@ class SessionManager {
 
   // Callbacks wired up by providers
   void Function(ConnectedDevice device)? onDeviceJoined;
+  void Function(ConnectedDevice device)? onDeviceUpdated;
   void Function(String deviceId, String reason)? onDeviceLeft;
   void Function()? onSessionEnded;
 
@@ -71,9 +72,16 @@ class SessionManager {
     String? passwordHash,
     int maxDevices = 10,
   }) {
-    if (_session == null) return 'no_session';
-    if (_devices.length >= maxDevices) return 'session_full';
-    if (_passwordHash != null && passwordHash != _passwordHash) return 'wrong_password';
+    if (_session == null) {
+      return 'no_session';
+    }
+    final existingDevice = _devices.containsKey(deviceId);
+    if (!existingDevice && _devices.length >= maxDevices) {
+      return 'session_full';
+    }
+    if (_passwordHash != null && passwordHash != _passwordHash) {
+      return 'wrong_password';
+    }
     return null;
   }
 
@@ -84,6 +92,7 @@ class SessionManager {
     required String ip,
     required JoinMethod joinMethod,
   }) {
+    final existed = _devices.containsKey(deviceId);
     final device = ConnectedDevice(
       id: deviceId,
       displayName: displayName,
@@ -92,7 +101,11 @@ class SessionManager {
       joinedAt: DateTime.now(),
     );
     _devices[deviceId] = device;
-    onDeviceJoined?.call(device);
+    if (existed) {
+      onDeviceUpdated?.call(device);
+    } else {
+      onDeviceJoined?.call(device);
+    }
     return device;
   }
 
@@ -106,14 +119,22 @@ class SessionManager {
 
   /// Updates latency for a device.
   void updateLatency(String deviceId, int latencyMs) {
-    _devices[deviceId]?.addLatency(latencyMs);
+    final device = _devices[deviceId];
+    if (device == null) {
+      return;
+    }
+    device.addLatency(latencyMs);
+    onDeviceUpdated?.call(device);
   }
 
   /// Updates volume for a device.
   void setVolume(String deviceId, double volume) {
-    if (_devices.containsKey(deviceId)) {
-      _devices[deviceId]!.volume = volume;
+    final device = _devices[deviceId];
+    if (device == null) {
+      return;
     }
+    device.volume = volume.clamp(0.0, 2.0);
+    onDeviceUpdated?.call(device);
   }
 
   /// Switches the audio mode.
@@ -131,5 +152,6 @@ class SessionManager {
     onSessionEnded?.call();
   }
 
-  bool verifyPassword(String hash) => _passwordHash == null || _passwordHash == hash;
+  bool verifyPassword(String hash) =>
+      _passwordHash == null || _passwordHash == hash;
 }

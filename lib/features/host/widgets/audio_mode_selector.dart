@@ -25,7 +25,7 @@ class AudioModeSelector extends ConsumerWidget {
           Text('Mode', style: TextStyle(
             fontFamily: SBFonts.dmSans, fontWeight: FontWeight.w500, fontSize: 13, color: SBColors.textSecondary,
           )),
-          SizedBox(width: 16),
+          const SizedBox(width: 16),
           ...AudioMode.values.map((mode) => Padding(
             padding: const EdgeInsets.only(right: 8),
             child: _ModeTab(
@@ -101,7 +101,11 @@ class _ModeTabState extends State<_ModeTab> with SingleTickerProviderStateMixin 
               Text('${widget.mode.bufferMs}ms', style: TextStyle(
                 fontFamily: SBFonts.jetbrains,
                 fontSize: 10,
-                color: Color.lerp(SBColors.textTertiary, SBColors.blue.withOpacity(0.7), _fill.value),
+                color: Color.lerp(
+                  SBColors.textTertiary,
+                  SBColors.blue.withValues(alpha: 0.7),
+                  _fill.value,
+                ),
               )),
             ],
           ),

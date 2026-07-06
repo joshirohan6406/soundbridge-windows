@@ -44,14 +44,14 @@ class _QrDisplayCardState extends State<QrDisplayCard> with SingleTickerProvider
           Row(
             children: [
               const Icon(Icons.qr_code_2_rounded, color: SBColors.blue, size: 18),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text('Scan to Join', style: TextStyle(
                 fontFamily: SBFonts.syne, fontWeight: FontWeight.w700, fontSize: 16, color: SBColors.textPrimary,
               )),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: SBColors.blueAccent,
                   borderRadius: SBRadius.full,
                 ),
@@ -61,7 +61,7 @@ class _QrDisplayCardState extends State<QrDisplayCard> with SingleTickerProvider
               ),
             ],
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
 
           // QR Code with animated shimmer border
           Center(
@@ -76,9 +76,15 @@ class _QrDisplayCardState extends State<QrDisplayCard> with SingleTickerProvider
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        SBColors.blue.withOpacity(0.3 + 0.5 * _shimmer.value),
-                        SBColors.teal.withOpacity(0.3 + 0.5 * (1 - _shimmer.value)),
-                        SBColors.blue.withOpacity(0.3 + 0.5 * _shimmer.value),
+                        SBColors.blue.withValues(
+                          alpha: 0.3 + 0.5 * _shimmer.value,
+                        ),
+                        SBColors.teal.withValues(
+                          alpha: 0.3 + 0.5 * (1 - _shimmer.value),
+                        ),
+                        SBColors.blue.withValues(
+                          alpha: 0.3 + 0.5 * _shimmer.value,
+                        ),
                       ],
                     ),
                   ),
@@ -90,13 +96,13 @@ class _QrDisplayCardState extends State<QrDisplayCard> with SingleTickerProvider
               },
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
 
           // Host name
           Row(
             children: [
               const Icon(Icons.computer_rounded, color: SBColors.textSecondary, size: 14),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   widget.session.hostName,
@@ -108,13 +114,13 @@ class _QrDisplayCardState extends State<QrDisplayCard> with SingleTickerProvider
               ),
             ],
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
 
           // IP info
           Row(
             children: [
               const Icon(Icons.wifi_rounded, color: SBColors.textTertiary, size: 14),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(
                 '${widget.session.ip}:${widget.session.audioPort}',
                 style: TextStyle(
